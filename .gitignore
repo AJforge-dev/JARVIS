@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.enc
+voices/*.wav
+voice_sample.wav
+.DS_Store

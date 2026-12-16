@@ -1,0 +1,35 @@
+{
+  "node_name": "jarvis-node",
+  "wake_word": "hey_jarvis",
+  "wake_threshold": 0.5,
+  "llm": {
+    "provider": "ollama",
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen2.5:7b",
+    "vision_model": "qwen2-vl:7b",
+    "api_key": "ollama",
+    "temperature": 0.2
+  },
+  "voice": {
+    "stt_model": "base.en",
+    "stt_device": "auto",
+    "tts_engine": "piper",
+    "piper_voice": "en_GB-alan-medium",
+    "edge_voice": "en-GB-RyanNeural",
+    "sample_rate": 16000
+  },
+  "mesh": {
+    "enabled": true,
+    "port": 8765,
+    "auth_token": "CHANGE_ME_TO_A_STRONG_SECRET",
+    "peers": {
+      "mac": "ws://100.x.x.1:8765",
+      "windows": "ws://100.x.x.2:8765",
+      "pi": "ws://100.x.x.3:8765"
+    }
+  },
+  "daemon": {
+    "headless": true,
+    "hotkey": "<ctrl>+<shift>+<space>"
+  }
+}
