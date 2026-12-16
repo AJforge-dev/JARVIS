@@ -12,13 +12,16 @@ import numpy as np
 from jarvis.config import load_config
 from jarvis.core.brain import JarvisBrain
 from jarvis.mesh.node import MeshNode
+from jarvis.ui.command_center import start_command_center
 from jarvis.voice.speaker_id import SpeakerVerifier
 from jarvis.voice.stt import OfflineSTT
 from jarvis.voice.tts import JarvisTTS
 from jarvis.voice.wake import WakeWordDetector
 
 # Register all built-in tools
+import jarvis.core.guardian  # noqa: F401
 import jarvis.core.memory  # noqa: F401
+import jarvis.core.mission  # noqa: F401
 import jarvis.platform.os_control  # noqa: F401
 import jarvis.platform.gui_automation  # noqa: F401
 import jarvis.handlers.career  # noqa: F401
@@ -103,6 +106,7 @@ async def main_async(args: argparse.Namespace) -> None:
     )
 
     tasks = [asyncio.create_task(mesh.start_server())]
+    start_command_center(8000)
 
     if args.cli:
         tasks.append(asyncio.create_task(cli_loop(brain, tts, speak=args.speak)))
