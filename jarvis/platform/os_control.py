@@ -61,6 +61,8 @@ def open_application(target: str) -> dict[str, Any]:
     },
 )
 def run_shell(command: str) -> dict[str, Any]:
+    if os.getenv("JARVIS_ALLOW_SHELL") != "1":
+        return {"error": "Blocked: Unrestricted shell execution is disabled by Guardian Mode."}
     proc = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=30)
     return {
         "returncode": proc.returncode,

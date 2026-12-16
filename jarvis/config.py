@@ -36,9 +36,10 @@ class VoiceConfig(BaseModel):
 
 
 class MeshConfig(BaseModel):
-    enabled: bool = True
+    enabled: bool = False
+    bind_host: str = "127.0.0.1"
     port: int = 8765
-    auth_token: str = "CHANGE_ME_TO_A_STRONG_SECRET"
+    auth_token: str = ""
     peers: dict[str, str] = Field(default_factory=dict)
 
 

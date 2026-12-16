@@ -50,14 +50,23 @@ class ToolRegistry:
         ]
 
     async def execute(self, name: str, arguments: dict[str, Any]) -> Any:
+        from jarvis.core.guardian import is_halted, log_action
+
+        if is_halted() and name not in {"get_audit_logs", "emergency_stop"}:
+            log_action(name, arguments, "blocked_by_emergency_stop")
+            return {"error": "Blocked: Emergency stop is active."}
         spec = self._tools.get(name)
         if not spec:
             return {"error": f"Unknown tool: {name}"}
         try:
             if inspect.iscoroutinefunction(spec.fn):
-                return await spec.fn(**arguments)
-            return spec.fn(**arguments)
+                result = await spec.fn(**arguments)
+            else:
+                result = spec.fn(**arguments)
+            log_action(name, arguments, "ok")
+            return result
         except Exception as exc:
+            log_action(name, arguments, f"error:{exc}")
             return {"error": str(exc)}
 
 

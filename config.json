@@ -19,14 +19,11 @@
     "sample_rate": 16000
   },
   "mesh": {
-    "enabled": true,
+    "enabled": false,
+    "bind_host": "127.0.0.1",
     "port": 8765,
-    "auth_token": "CHANGE_ME_TO_A_STRONG_SECRET",
-    "peers": {
-      "mac": "ws://100.x.x.1:8765",
-      "windows": "ws://100.x.x.2:8765",
-      "pi": "ws://100.x.x.3:8765"
-    }
+    "auth_token": "",
+    "peers": {}
   },
   "daemon": {
     "headless": true,

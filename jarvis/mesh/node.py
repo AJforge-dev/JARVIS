@@ -37,6 +37,10 @@ class MeshNode:
             },
         )
         async def mesh_call(peer: str, tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            if not self.config.mesh.enabled:
+                return {"error": "Mesh networking is disabled."}
+            if not self.config.mesh.auth_token or self.config.mesh.auth_token == "CHANGE_ME_TO_A_STRONG_SECRET":
+                return {"error": "Mesh auth_token is not configured."}
             url = self.config.mesh.peers.get(peer)
             if not url:
                 return {"error": f"Unknown peer '{peer}'. Known: {list(self.config.mesh.peers.keys())}"}
@@ -73,8 +77,11 @@ class MeshNode:
     async def start_server(self) -> None:
         if not self.config.mesh.enabled:
             return
-        logger.info("Starting Jarvis Mesh Node '%s' on port %d", self.config.node_name, self.config.mesh.port)
-        async with websockets.serve(self._handle_client, "0.0.0.0", self.config.mesh.port):
+        if not self.config.mesh.auth_token or self.config.mesh.auth_token == "CHANGE_ME_TO_A_STRONG_SECRET":
+            logger.error("Refusing to start Mesh server without a strong auth_token.")
+            return
+        logger.info("Starting Jarvis Mesh Node '%s' on %s:%d", self.config.node_name, self.config.mesh.bind_host, self.config.mesh.port)
+        async with websockets.serve(self._handle_client, self.config.mesh.bind_host, self.config.mesh.port):
             await asyncio.Future()  # run forever
 
 

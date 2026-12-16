@@ -33,9 +33,9 @@ class SpeakerVerifier:
             logger.warning("Speaker verification unavailable (%s); bypassing.", exc)
 
     def is_boss(self, audio_float32: np.ndarray, sample_rate: int = 16000) -> bool:
-        """Return True if audio matches the enrolled Boss voice (or if not enrolled)."""
+        """Return True ONLY if audio matches the enrolled Boss voice (fail-closed)."""
         if self._encoder is None or self._enrolled_embed is None:
-            return True
+            return False
         try:
             from resemblyzer import preprocess_wav
 
@@ -46,4 +46,4 @@ class SpeakerVerifier:
             return similarity >= self.threshold
         except Exception as exc:
             logger.debug("Speaker check error: %s", exc)
-            return True
+            return False

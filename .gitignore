@@ -4,6 +4,7 @@ __pycache__/
 .env
 *.db
 *.enc
+jarvis_audit.jsonl
 voices/*.wav
 voice_sample.wav
 .DS_Store

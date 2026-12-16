@@ -14,13 +14,27 @@ AUDIT_LOG = Path(__file__).resolve().parent.parent.parent / "jarvis_audit.jsonl"
 logger = logging.getLogger("jarvis.guardian")
 
 EMERGENCY_STOP = False
+_SENSITIVE_KEYS = {"secret", "password", "token", "auth", "api_key"}
+
+
+def is_halted() -> bool:
+    return EMERGENCY_STOP
+
+
+def _redact(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {
+            k: ("***REDACTED***" if k.lower() in _SENSITIVE_KEYS else _redact(v))
+            for k, v in obj.items()
+        }
+    return obj
 
 
 def log_action(tool: str, args: dict[str, Any], status: str) -> None:
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "tool": tool,
-        "args": args,
+        "args": _redact(args),
         "status": status,
     }
     with AUDIT_LOG.open("a", encoding="utf-8") as f:
@@ -49,7 +63,7 @@ def emergency_stop() -> dict[str, Any]:
     },
 )
 def get_audit_logs(limit: int = 20) -> dict[str, Any]:
-    if not AUDIT_LOG.exists():
+    if limit <= 0 or not AUDIT_LOG.exists():
         return {"logs": []}
     lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()[-limit:]
     return {"logs": [json.loads(line) for line in reversed(lines) if line.strip()]}
