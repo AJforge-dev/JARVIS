@@ -49,8 +49,8 @@ class ToolRegistry:
             for spec in self._tools.values()
         ]
 
-    async def execute(self, name: str, arguments: dict[str, Any]) -> Any:
-        from jarvis.core.guardian import is_halted, log_action
+    async def execute(self, name: str, arguments: dict[str, Any], approved: bool = False) -> Any:
+        from jarvis.core.guardian import is_halted, log_action, requires_approval, validate_arguments
 
         if is_halted() and name not in {"get_audit_logs", "emergency_stop"}:
             log_action(name, arguments, "blocked_by_emergency_stop")
@@ -58,6 +58,12 @@ class ToolRegistry:
         spec = self._tools.get(name)
         if not spec:
             return {"error": f"Unknown tool: {name}"}
+        if err := validate_arguments(spec.parameters, arguments):
+            log_action(name, arguments, f"invalid_args:{err}")
+            return {"error": err}
+        if requires_approval(name, approved=approved):
+            log_action(name, arguments, "waiting_approval")
+            return {"status": "waiting_approval", "tool": name, "message": f"Approval required for '{name}'."}
         try:
             if inspect.iscoroutinefunction(spec.fn):
                 result = await spec.fn(**arguments)

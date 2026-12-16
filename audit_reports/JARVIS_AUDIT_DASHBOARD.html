@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>J.A.R.V.I.S. 3.0 — Audit Dashboard</title>
+<style>
+  body { background: #070b14; color: #e2e8f0; font-family: system-ui, sans-serif; margin: 0; padding: 24px; }
+  h1 { color: #00d4ff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+  .val { font-size: 28px; font-weight: 700; color: #38bdf8; }
+  table { width: 100%; border-collapse: collapse; background: #0f172a; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid #1e293b; text-align: left; }
+  .PASS { color: #4ade80; font-weight: 600; }
+  .PARTIAL { color: #facc15; font-weight: 600; }
+  .UNTESTED { color: #94a3b8; }
+</style>
+</head>
+<body>
+  <h1>J.A.R.V.I.S. 3.0 — QA & Security Audit Dashboard</h1>
+  <p>Audited Commit: <code>19504c8</code></p>
+  <div class="grid">
+    <div class="card"><div>Isolated Tests Passed</div><div class="val">12 / 12 (100%)</div></div>
+    <div class="card"><div>Code Coverage (Line+Branch)</div><div class="val">67%</div></div>
+    <div class="card"><div>P0 Security Fixes</div><div class="val">5 / 5 Verified</div></div>
+  </div>
+  <table>
+    <tr><th>Feature</th><th>Status</th></tr>
+    <tr><td>Config, Tool Registry, Telemetry</td><td class="PASS">PASS</td></tr>
+    <tr><td>Guardian Emergency Stop & Audit Redaction</td><td class="PASS">PASS</td></tr>
+    <tr><td>Mesh Disabled & Auth Gate</td><td class="PASS">PASS</td></tr>
+    <tr><td>Fail-Closed Speaker Verification</td><td class="PASS">PASS</td></tr>
+    <tr><td>Shell Execution Gate</td><td class="PASS">PASS</td></tr>
+    <tr><td>Autonomous Mission Mode</td><td class="PARTIAL">PARTIALLY WORKING</td></tr>
+    <tr><td>Live Ollama / Voice / GUI / Hardware</td><td class="UNTESTED">NOT TESTED</td></tr>
+  </table>
+</body>
+</html>

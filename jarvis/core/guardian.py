@@ -15,10 +15,37 @@ logger = logging.getLogger("jarvis.guardian")
 
 EMERGENCY_STOP = False
 _SENSITIVE_KEYS = {"secret", "password", "token", "auth", "api_key"}
+_APPROVAL_REQUIRED_TOOLS = {
+    "send_gmail_application",
+    "control_smart_home",
+    "control_3d_printer",
+    "click_screen",
+    "type_text",
+}
 
 
 def is_halted() -> bool:
     return EMERGENCY_STOP
+
+
+def requires_approval(tool_name: str, approved: bool = False) -> bool:
+    return tool_name in _APPROVAL_REQUIRED_TOOLS and not approved
+
+
+def validate_arguments(schema: dict[str, Any], arguments: dict[str, Any]) -> str | None:
+    """Validate required fields and basic types against JSON schema."""
+    required = schema.get("required", [])
+    props = schema.get("properties", {})
+    for field in required:
+        if field not in arguments:
+            return f"Missing required argument: {field}"
+    type_map = {"string": str, "integer": int, "boolean": bool, "object": dict, "array": list}
+    for key, val in arguments.items():
+        if key in props and "type" in props[key]:
+            expected = type_map.get(props[key]["type"])
+            if expected and not isinstance(val, expected):
+                return f"Invalid type for '{key}': expected {props[key]['type']}"
+    return None
 
 
 def _redact(obj: Any) -> Any:

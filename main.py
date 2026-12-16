@@ -119,11 +119,35 @@ async def main_async(args: argparse.Namespace) -> None:
     await asyncio.gather(*tasks)
 
 
+def run_doctor() -> int:
+    import importlib.util
+    import platform
+    import shutil
+    import urllib.request
+
+    print(f"J.A.R.V.I.S. Doctor — Python {platform.python_version()} on {platform.system()}")
+    for mod in ("pydantic", "dotenv", "psutil", "websockets", "httpx", "openai", "numpy", "faster_whisper", "openwakeword", "mss", "pyautogui"):
+        status = "OK" if importlib.util.find_spec(mod) else "MISSING"
+        print(f"  [{status}] {mod}")
+    try:
+        urllib.request.urlopen("http://localhost:11434/api/tags", timeout=1)
+        print("  [OK] Ollama local server reachable")
+    except Exception:
+        print("  [WARN] Ollama local server not reachable at localhost:11434")
+    usage = shutil.disk_usage(".")
+    print(f"  [OK] Free disk: {usage.free // (1024**3)} GB")
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="J.A.R.V.I.S. 2.0 Cross-Platform Daemon")
     parser.add_argument("--cli", action="store_true", help="Run in interactive CLI mode")
     parser.add_argument("--speak", action="store_true", help="Speak replies in CLI mode")
+    parser.add_argument("--doctor", action="store_true", help="Run system diagnostics")
     args = parser.parse_args()
+
+    if args.doctor:
+        sys.exit(run_doctor())
 
     try:
         asyncio.run(main_async(args))
