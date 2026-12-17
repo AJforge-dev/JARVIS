@@ -12,27 +12,29 @@
   table { width: 100%; border-collapse: collapse; background: #0f172a; border-radius: 12px; overflow: hidden; }
   th, td { padding: 10px 14px; border-bottom: 1px solid #1e293b; text-align: left; }
   .PASS { color: #4ade80; font-weight: 600; }
-  .PARTIAL { color: #facc15; font-weight: 600; }
-  .UNTESTED { color: #94a3b8; }
+  .NOT { color: #94a3b8; }
 </style>
 </head>
 <body>
-  <h1>J.A.R.V.I.S. 3.0 — QA & Security Audit Dashboard</h1>
-  <p>Audited Commit: <code>19504c8</code></p>
+  <h1>J.A.R.V.I.S. 3.0 — Dynamic QA & Security Audit Dashboard</h1>
+  <p>Audited Commit: <code id="commit">loading...</code></p>
   <div class="grid">
-    <div class="card"><div>Isolated Tests Passed</div><div class="val">12 / 12 (100%)</div></div>
-    <div class="card"><div>Code Coverage (Line+Branch)</div><div class="val">67%</div></div>
-    <div class="card"><div>P0 Security Fixes</div><div class="val">5 / 5 Verified</div></div>
+    <div class="card"><div>Automated Tests</div><div class="val" id="tests">--</div></div>
+    <div class="card"><div>Core Coverage</div><div class="val" id="cov">--%</div></div>
   </div>
-  <table>
-    <tr><th>Feature</th><th>Status</th></tr>
-    <tr><td>Config, Tool Registry, Telemetry</td><td class="PASS">PASS</td></tr>
-    <tr><td>Guardian Emergency Stop & Audit Redaction</td><td class="PASS">PASS</td></tr>
-    <tr><td>Mesh Disabled & Auth Gate</td><td class="PASS">PASS</td></tr>
-    <tr><td>Fail-Closed Speaker Verification</td><td class="PASS">PASS</td></tr>
-    <tr><td>Shell Execution Gate</td><td class="PASS">PASS</td></tr>
-    <tr><td>Autonomous Mission Mode</td><td class="PARTIAL">PARTIALLY WORKING</td></tr>
-    <tr><td>Live Ollama / Voice / GUI / Hardware</td><td class="UNTESTED">NOT TESTED</td></tr>
-  </table>
+  <table id="tbl"><tr><th>Feature</th><th>Status</th></tr></table>
+<script>
+fetch('JARVIS_FEATURE_STATUS.json').then(r => r.json()).then(d => {
+  document.getElementById('commit').textContent = d.commit;
+  document.getElementById('tests').textContent = `${d.automated_tests.passed} / ${d.automated_tests.total} (${d.automated_tests.pass_rate_percent}%)`;
+  document.getElementById('cov').textContent = `${d.core_coverage_percent}%`;
+  const tbl = document.getElementById('tbl');
+  Object.entries(d.features).forEach(([k, v]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${k}</td><td class="${v.split(' ')[0]}">${v}</td>`;
+    tbl.appendChild(tr);
+  });
+});
+</script>
 </body>
 </html>
